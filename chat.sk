@@ -1,0 +1,16 @@
+on chat:
+    if {game} is true:
+        cancel event
+        if name of player's tool is "&a拡声機":
+            broadcast "&c[拡声] &r<???> %message%"
+        else if player is holding a iron horse armor named "&a通信機":
+            loop all players:
+                if loop-player has a iron horse armor named "&a通信機":
+                    send "&b[通信] &r<???> %message%" to loop-player
+        else if gamemode of player is spectator:
+            loop all players:
+                if gamemode of loop-player is spectator:
+                    send "&7[死人] <%player%> %message%" to loop-player
+        else:
+            loop all players in radius 4 around player:
+                send "<???> %message%" to loop-player

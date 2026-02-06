@@ -1,0 +1,47 @@
+﻿#鑑定/確認/聴取はcheckItems.skに内包
+
+
+on script load:
+    # 職業一覧（手動限定の職業も含む）
+    delete {jobs::*}
+    set {jobs::*} to "鑑定", "確認", "聴取" #"転移", "暗殺", "巨人", "透明", "喪失", "覚醒", "秘密", "料理", "霊能", "鍵師", "疾風", "泥棒", "守護", "騎士", "怪物", "無能", "商人", "格闘", "収集", "殺人", "吸血", "無効", "警察", "探偵", "論破", "強欲", "効率", "決闘", "感染", "道化", "幸運", "分析", "領域", "切札"
+
+    # 自動で配布されない職業
+    delete {jobsManualOnly::*}
+    set {jobsManualOnly::*} to "覚醒", "騎士", "無能", "殺人", "警察", "強欲", "決闘", "感染", "道化"
+
+    # 自動配布対象職業
+    delete {jobsAssignable::*}
+    set {jobsAssignable::*} to {jobs::*}
+    loop {jobsManualOnly::*}:
+        remove loop-value from {jobsAssignable::*}
+
+
+function classItems():
+    loop all players:
+        if {job::%loop-player%} is "鑑定":
+            set {shield.%{_user}%} to 0
+            set id score "&l鑑定 : &r&a[ %{shield.%{_user}%}% ]" in sidebar of loop-player to -3 with id "%loop-player%-kantei"
+
+        else if {job::%loop-player%} is "確認":
+            set {shield.%{_user}%} to 0
+            set id score "&l確認 : &r&a[ %{shield.%{_user}%}% ]" in sidebar of loop-player to -3 with id "%loop-player%-kakunin"
+        
+
+        else if {job::%loop-player%} is "聴取":
+            set {shield.%{_user}%} to 0
+            set id score "&l聴取 : &r&a[ %{shield.%{_user}%}% ]" in sidebar of loop-player to -3 with id "%loop-player%-chousyu"
+
+function getJobStats(p: player):
+    if {job::%{_p}%} is "鑑定":
+        if {time} > 720:
+            set saturation of {_p} to 20
+            set {stat.job.spd::%{_p}%} to 1
+    else if {job::%{_p}%} is "確認":
+        if {time} > 720:
+            set saturation of {_p} to 20
+            set {stat.job.spd::%{_p}%} to 1
+    else if {job::%{_p}%} is "聴取":
+        if {time} > 720:
+            set saturation of {_p} to 20
+            set {stat.job.spd::%{_p}%} to 1

@@ -1,0 +1,83 @@
+command /mstart:
+    permission: skript.command.mstart
+    permission message: You don't have permission
+    trigger:
+        set {alphabet::*} to "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"
+        set {_items::*} to "骨", "スライムボール", "グロウストーン", "サトウキビ", "火薬", "糸", "革", "ネザーレンガ", "ネザー水晶", "ネザースター", "金塊", "粘土", "火打石", "糸", "羽", "棒"
+        set {_letters::*} to {alphabet::*}
+        set {_jobs::*} to {jobsAssignable::*}
+        delete {checkedTarget::*}
+        delete {checkedCard::*}
+        delete {checkedItem::*}
+        delete {selectedCard::*}
+        delete {selectedJob::*}
+        reset {card::*}
+        reset {target::*}
+        reset {item::*}
+        reset {job::*}
+        set {color} to "&a"
+        set {cd} to 15
+        set {playerCount} to player count
+        set {firstBlood} to false
+        set {game} to false
+
+
+
+        loop all players:
+            set {timeVisible.%loop-player%} to false
+            set {kill.%loop-player%} to false
+
+            #スコアボード表示
+            wipe loop-player's sidebar
+            set name of sidebar of loop-player to "&a情報"
+            set id score "ゲーム開始まで: %{cd}%秒" in sidebar of loop-player to 1 with id "%loop-player%-cd"
+
+            #teleport
+            set loop-player's gamemode to adventure
+            teleport loop-player to spawn point
+ 
+ 
+        # プレイヤー数分のアルファベットを用意
+        loop all players: 
+            set {_randomLetter} to random element out of {_letters::*}
+            set {_randomItem} to random element out of {_items::*}
+            set {_randomJob} to random element out of {_jobs::*}
+            remove {_randomLetter} from {_letters::*}  # 使用した文字を削除
+            remove {_randomJob} from {_jobs::*}
+            set {card::%loop-player%} to {_randomLetter} 
+            set {item::%loop-player%} to {_randomItem}
+            set {job::%loop-player%} to {_randomJob}
+            add {_randomLetter} to {selectedCard::*}  # グローバル変数に追加
+            add {_randomJob} to {selectedJob::*}
+            send "あなたの文字は %{card::%loop-player%}% です" to loop-player 
+            send "あなたのアイテムは %{item::%loop-player%}% です" to loop-player
+ 
+        # 全てのカードが割り振られた後にターゲットを決定
+        loop all players:
+            set {_target} to random element out of {selectedCard::*}  # アルファベットからランダムに選ぶ
+            if {_target} is {card::%loop-player%}:  # 自分のcardと同じであれば再選択
+                set {_validTargets::*} to {selectedCard::*}
+                remove {_target} from {_validTargets::*}  # プレイヤーのカードをリストから削除
+                set {_target} to random element out of {_validTargets::*}  # グローバル変数から再選択
+            set {target::%loop-player%} to {_target}
+            send "あなたのターゲットは %{target::%loop-player%}% です" to loop-player
+            send "カード一覧: %{selectedCard::*}%" to loop-player
+
+            # プレイヤーに紙を装備させる
+            set helmet of loop-player to paper named "&a %{card::%loop-player%}% カード"
+            set chestplate of loop-player to paper named "&c標的" with lore "&c%{target::%loop-player%}% カード"
+            set leggings of loop-player to paper named "&b捜索" with lore "&b%{item::%loop-player%}%"
+            set boots of loop-player to paper named "&6能力" with lore "&6%{job::%loop-player%}%"
+
+        
+
+     
+on inventory click:
+    if event-slot is helmet slot of event-player:
+        cancel event
+    else if event-slot is chestplate slot of event-player:
+        cancel event
+    else if event-slot is leggings slot of event-player:
+        cancel event
+    else if event-slot is boots slot of event-player:
+        cancel event

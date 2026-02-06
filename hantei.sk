@@ -1,0 +1,39 @@
+every 10 seconds:
+    if {game} is true:
+
+        set {_aliveCount} to 0
+        set {_completeCount} to 0
+
+
+        loop all players:
+            if loop-player's gamemode is adventure:
+                add 1 to {_aliveCount}
+                set {_user} to loop-player
+                set {_tcard} to {target::%{_user}%}
+                set {completeTarget::%{_user}%} to false
+
+                # 標的カードの持ち主（オンライン）を探す
+                loop all players:
+                    set {_p} to loop-player-2
+                    if {_p} is not {_user}:
+                        if {card::%{_p}%} is {_tcard}:
+                            # 見つかった（オンライン）
+                            if gamemode of {_p} is adventure:
+                                set {completeTarget::%{_user}%} to false
+                            else:
+                                set {completeTarget::%{_user}%} to true
+                            stop loop
+
+                if {completeTarget::%loop-player%} is true:
+                    add 1 to {_completeCount}
+
+        # 生存者が1人以上いて、全員達成している場合
+        if {_aliveCount} > 0:
+            if {_aliveCount} = {_completeCount}:
+                # ===== ゲーム終了 =====
+                set {game} to false
+                broadcast "&a生存者全員が条件を達成しました！"
+                broadcast "&bゲーム終了！"
+                set {time} to 15
+
+                # 後処理（必要に応じて）

@@ -1,0 +1,67 @@
+on script load:
+     # 武器リスト
+    set {weaponList::1} to wooden sword named "&aボロボロの木の剣"
+
+    # 食べ物リスト
+    set {foodList::1} to bread named "&7パン"
+    set {foodList::2} to apple named "&7リンゴ"
+    set {foodList::3} to spider eye named "&7蜘蛛の目"
+    set {foodList::4} to cooked beef named "&7ステーキ"
+    set {foodList::5} to cooked porkchop named "&7aiue"
+    set {foodList::6} to cooked chicken named "&7焼き鳥"
+    set {foodList::7} to rotten flesh named "&7腐った肉"
+    set {foodList::8} to melon named "&7スイカ"
+    set {foodList::9} to tropical fish named "ab"
+    set {foodList::10} to carrot named "&7ニンジン"
+    set {foodList::11} to cookie named "&7クッキー"
+    set {foodList::12} to poisonous potato named "青くなったジャガイモ"
+
+    # 通常アイテムリスト
+    set {itemList::1} to name tag named "&a名札"
+    set {itemList::2} to magma cream named "&a水晶玉"
+    set {itemList::3} to book named "&a攻略本"
+    set {itemList::4} to hopper named "&a拡声機"
+    set {itemList::5} to snowball named "&a粘着ボール"
+    set {itemList::6} to end crystal named "&aセルフケア"
+
+    # キーアイテムリスト
+    set {_lore} to "&dキーアイテム"
+    set {keyItemList::1} to nether star named "&dネザースター" with lore {_lore}
+    set {keyItemList::2} to emerald named "&dエメラルド" with lore {_lore}
+    set {keyItemList::3} to gunpowder named "&d火薬" with lore {_lore}
+    set {keyItemList::4} to nether brick named "&dネザーレンガ" with lore {_lore}
+    set {keyItemList::5} to nether star named "&dネザースター" with lore {_lore}
+    set {keyItemList::6} to clay named "&d粘土" with lore {_lore}
+    set {keyItemList::7} to sugar cane named "&dサトウキビ" with lore {_lore}
+    set {keyItemList::8} to slime ball named "&dスライムボール" with lore {_lore}
+    set {keyItemList::9} to gold nugget named "&d金塊" with lore {_lore}
+    set {keyItemList::10} to flint named "&d火打石" with lore {_lore}
+    set {keyItemList::11} to glowstone dust named "&dグロウストーン" with lore {_lore}
+    set {keyItemList::12} to stick named "&d棒" with lore {_lore}
+    set {keyItemList::13} to bone named "&d骨" with lore {_lore}
+    set {keyItemList::14} to string named "&d糸" with lore {_lore}
+    set {keyItemList::15} to feather named "&d羽" with lore {_lore}
+    set {keyItemList::16} to leather named "&d革" with lore {_lore}
+    set {keyItemList::17} to quartz named "&dネザー水晶" with lore {_lore}
+
+every 10 seconds:
+    if {game} is true:
+        loop {chests::*}:
+            set {_block} to loop-value
+            if block at {_block} is chest:
+                set {_inv} to inventory of block at {_block}
+
+                #アイテムを補充
+                add paper named "&6キーアイテム" to {_inv}
+                add blaze rod named "&d特殊アイテム" to {_inv}
+                add bread named "&a食べ物" to {_inv}
+
+                # 残り時間420秒以下なら武器を補充
+                if {time} <= 420:
+                    add wooden sword named "&c武器" to {_inv}
+
+command /addchest:
+    permission: admin
+    trigger:
+        add location of targeted block to {chests::*}
+        send "&aこのブロックをチェストリストに追加しました。" to player

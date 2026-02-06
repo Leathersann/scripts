@@ -1,0 +1,41 @@
+command /addSpawn <number>:
+    permission: admin
+    trigger:
+        set {_map} to arg-1
+        set {_newSpawn} to location of player
+
+        # 既に同じ場所が登録済みなら何もしない
+        if {spawns.%{_map}%::*} contains {_newSpawn}:
+            send "&eそのスポーン位置は既に登録されています。" to player
+            stop
+
+        # 追加して保存
+        add {_newSpawn} to {spawns.%{_map}%::*}
+        send "&a新しいスポーン位置を設定しました。(&7map=%{_map}%&a)" to player
+
+
+command /resetSpawn:
+    permission: admin
+    trigger:
+        delete {spawns::*}
+        send "&c全スポーンをリセットしました。" to player
+
+
+command /checkSpawn <number>:
+    permission: admin
+    trigger:
+        set {_map} to arg-1
+        send "&7Spawns(map=%{_map}%): &f%{spawns.%{_map}%::*}%" to player
+
+
+function teleportToSpawn(p: player, map: number):
+    set {_spawns::*} to {spawns.%{_map}%::*}
+    loop all players: 
+        set {_temp} to random element out of {_spawns::*} 
+        teleport loop-player to {_temp} 
+        remove {_temp} from {_spawns::*}
+
+
+command /tppp:
+    trigger:
+        teleportToSpawn(player, 1)

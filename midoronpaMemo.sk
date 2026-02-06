@@ -1,0 +1,71 @@
+#みどろんぱメモ
+on rightclick:
+    if name of player's tool is "&aみどろんぱメモ":
+        open chest inventory with 5 rows named "みどろんぱメモ" to player
+        set {_inv} to player's current inventory
+        
+        # 黒ガラスで装飾
+        set {_glass} to black stained glass pane named " "
+        set slot 8 of {_inv} to {_glass}
+        set slot 17 of {_inv} to {_glass}
+        set slot 18 of {_inv} to {_glass}
+        set slot 19 of {_inv} to {_glass}
+        set slot 20 of {_inv} to {_glass}
+        set slot 21 of {_inv} to {_glass}
+        set slot 22 of {_inv} to {_glass}
+        set slot 23 of {_inv} to {_glass}
+        set slot 24 of {_inv} to {_glass}
+        set slot 25 of {_inv} to {_glass}
+        set slot 26 of {_inv} to {_glass}
+        set slot 35 of {_inv} to {_glass}
+        set slot 44 of {_inv} to {_glass}
+
+        # プレイヤー一覧を表示
+        set {_unknown} to 0
+        set {_count} to 0
+        set {_extraCount} to 27
+        set {_skull} to skull of player
+        set name of {_skull} to "&6%player%"
+        set the 1st line of lore of {_skull} to "&a所持カードは[%{card::%player%}%カード]"
+        set the 2nd line of lore of {_skull} to "&c標的は[%{target::%player%}%カード]"
+        set the 3rd line of lore of {_skull} to "&b捜索は[%{item::%player%}%の入手]"
+        set slot {_count} of {_inv} to {_skull}
+        add 1 to {_count}
+            #その他プレイヤーの情報
+        loop all players:
+            if loop-player is not player:
+                set {_skull} to skull of loop-player
+                set name of {_skull} to "&6%loop-player%"
+                # 8番スロットは装飾に使うためスキップ
+                if {_count} = 8:
+                    add 1 to {_count}
+                else:
+                    if {checkedCard::%player%::%loop-player%} is not set:
+                        set the 1st line of lore of {_skull} to "&7所持カードは[???]"
+                        add 1 to {_unknown}
+                    else:
+                        set the 1st line of lore of {_skull} to "&a所持カードは[%{card::%loop-player%}%カード]"
+
+                    if {checkedTarget::%player%::%loop-player%} is not set:
+                        set the 2nd line of lore of {_skull} to "&7標的は[???]"
+                        add 1 to {_unknown}
+                    else:
+                        set the 2nd line of lore of {_skull} to "&c標的は[%{target::%loop-player%}%カード]"
+
+                    if {checkedItem::%player%::%loop-player%} is not set:
+                        set the 3rd line of lore of {_skull} to "&7捜索は[???]"
+                        add 1 to {_unknown}
+                    else:
+                        set the 3rd line of lore of {_skull} to "&b捜索は[%{item::%loop-player%}%の入手]"
+
+                if {_unknown} != 3:
+                    set slot {_extraCount} of {_inv} to {_skull}
+                    add 1 to {_extraCount}
+                else:
+                    set slot {_count} of {_inv} to {_skull}
+                    add 1 to {_count}
+                reset {_unknown}
+
+on inventory click:
+    if name of event-inventory contains "みどろんぱメモ":
+        cancel event

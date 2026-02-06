@@ -1,0 +1,66 @@
+variables:
+    {0Price} = 14
+    {1Price} = 10
+    {2Price} = 1
+    {3Price} = 1
+    {4Price} = 1
+    {5Price} = 1
+    {6Price} = 1
+    {7Price} = 2
+    {8Price} = 3
+    {9Price} = 10
+    {10Price} = 1
+    {11Price} = 7
+    {12Price} = 7
+    {13Price} = 7
+    {14Price} = 4
+    {15Price} = 3
+    {16Price} = 5
+    {17Price} = 4
+    {18Price} = 7
+    {19Price} = 7
+    {20Price} = 7
+    {21Price} = 7
+    {22Price} = 20
+
+#ショップ店員
+on right click on entity:
+    if event-entity is a villager:
+        if name of event-entity is "アイテムショップ":
+            cancel event
+            if shopSell(player) is true:
+                send action bar "&b＜ショップ店員＞ 交換したぜ..." to player
+                play sound "entity.villager.yes" with volume 1 to player
+                giveGem(player, 1)
+                stop
+
+            open chest inventory with 4 rows named "アイテムショップ" to player
+            set slot 0 of player's current inventory to wooden sword named "&a普通の木の剣"
+            set slot 1 of player's current inventory to bow named "&a弓"
+            set slot 2 of player's current inventory to arrow named "&a矢"
+            set slot 3 of player's current inventory to name tag named "&a名札"
+            set slot 4 of player's current inventory to book named "&a攻略本"
+            set slot 5 of player's current inventory to magma cream named "&a水晶玉"
+            set slot 6 of player's current inventory to tripwire hook named "&a小さな鍵"
+            set slot 7 of player's current inventory to hopper named "&a拡声機"
+            set slot 8 of player's current inventory to lily pad named "&a汚いハートの器"
+            set slot 9 of player's current inventory to firework star named "&a煙玉"
+            set slot 10 of player's current inventory to pumpkin seeds named "&a足が速くなるクスリ"
+            set slot 11 of player's current inventory to blaze powder named "&a戦いの律動"
+            set slot 12 of player's current inventory to diamond chestplate named "&a巨人の勇気"
+            set slot 13 of player's current inventory to golden chestplate named "&aスペルシールド"
+            set slot 14 of player's current inventory to snowball named "&a粘着ボール"
+            set slot 15 of player's current inventory to iron horse armor named "&a生命探知機"
+            set slot 16 of player's current inventory to ender eye named "&a千里眼"
+            set slot 17 of player's current inventory to end crystal named "&aセルフケア"
+            set slot 18 of player's current inventory to allium named "&aヘナトス"
+            set slot 19 of player's current inventory to lead named "&a手錠"
+            set slot 20 of player's current inventory to bowl named "&aおなべのふた"
+            set slot 21 of player's current inventory to blue bed named "&aシールドバッテリー"
+            set slot 22 of player's current inventory to lime dye named "&asmt"
+        
+
+
+on inventory click:
+    if name of player's current inventory contain "アイテムショップ":
+        cancel event

@@ -1,0 +1,66 @@
+on rightclick on a player:
+    if {game} is true:
+        if player's tool is air:
+            if {job::%player%} is "鑑定":
+                kanteiCheck(player, target entity)
+                stop
+
+            else if {job::%player%} is "確認":
+                kakuninCheck(player, target entity)
+                stop
+        
+
+            else if {job::%player%} is "聴取":
+                chousyuCheck(player, target entity)
+                stop
+
+
+        if {allowItem} is true:
+            if name of player's tool is "&a攻略本":
+                set {_n} to player's tool
+                if number of {_n} in player's inventory >= 1:
+                    set {_target} to target entity
+                    if {_target} is not set:
+                        stop
+                    set {_user} to player
+                
+                    # 使用済みか確認
+                    if {checkedTarget::%{_user}%::%{_target}%} is not set:
+                        send "&c[%{_target}%]の「標的」は[%{target::%{_target}%}%カードの死亡]です" to {_user}
+                        remove 1 book named "&a攻略本" from {_user}'s inventory
+                        set {checkedTarget::%{_user}%::%{_target}%} to true
+                    else:
+                        send "&c[%{_target}%]の「標的」は[%{target::%{_target}%}%カードの死亡]です（使用済み）" to {_user}
+
+            else if name of player's tool is "&a名札":
+                set {_n} to player's tool
+                if number of {_n} in player's inventory >= 1:
+                    set {_target} to target entity
+                    if {_target} is not set:
+                        stop
+                    set {_user} to player
+
+                    if {checkedCard::%{_user}%::%{_target}%} is not set:
+                        send "&a[%target player%]の「所持カード」は[%{card::%target player%}%カード]です" to {_user}
+                        remove 1 name tag named "&a名札" from player's inventory
+                        set {checkedCard::%{_user}%::%{_target}%} to true
+                    else:
+                        send "&a[%target player%]の「所持カード」は[%{card::%target player%}%カード]です（使用済み）" to {_user}
+
+            else if name of player's tool is "&a水晶玉":
+                set {_n} to player's tool
+                if number of {_n} in player's inventory >= 1:
+                    set {_target} to target entity
+                    if {_target} is not set:
+                        stop
+                    set {_user} to player
+
+                    if {checkedItem::%{_user}%::%{_target}%} is not set:
+                        send "&b[%target player%]の「捜索」は[%{item::%target player%}%の入手]です" to player
+                        remove 1 magma cream named "&a水晶玉" from player's inventory
+                        set {checkedItem::%{_user}%::%{_target}%} to true
+                    else:
+                        send "&b[%target player%]の「捜索」は[%{item::%target player%}%の入手]です（使用済み）" to player
+
+        else:
+            send "&c安全装置が解除されるまで使用できません" to player

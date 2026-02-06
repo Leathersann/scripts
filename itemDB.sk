@@ -1,0 +1,38 @@
+command /items:
+    permission: admin
+    permission message: You don't have permission
+    trigger:
+        open chest inventory with 5 rows named "倉庫" to player
+        set {_inv} to player's current inventory
+        set slot 0 of {_inv} to 64 diamond named "&a宝石" with lore "&a効果「ショップの通貨/盗み優先度高」", "&a使用「ショップ」"
+        set slot 1 of {_inv} to 64 name tag named "&a名札" with lore "&a効果「相手の「所持カード」が分かる」", "&a使用「相手に向かって右クリック」"
+        set slot 2 of {_inv} to 64 book named "&a攻略本" with lore "&a効果「相手の「標的」が分かる」", "&a使用「相手に向かって右クリック」"
+        set slot 3 of {_inv} to 64 magma cream named "&a水晶玉" with lore "&a効果「相手の「捜索」が分かる」", "&a使用「相手に向かって右クリック」"
+        set slot 4 of {_inv} to 64 tripwire hook named "&a小さな鍵" with lore "&a効果「一度だけ鉄扉を開けられる」", "&a使用「鉄扉に向かって右クリック」"
+        set slot 5 of {_inv} to 64 hopper named "&a拡声器" with lore "&a効果「全体にチャットが届く」", "&a使用「手に持った状態でチャット」"
+        set slot 6 of {_inv} to 64 lily pad named "&a汚いハートの器" with lore "&a効果「最大体力が(持っている数×❤1)個増加」", "&a使用「インベントリ内に存在」"
+        set slot 7 of {_inv} to 64 pumpkin seeds named "&a足が速くなるクスリ" with lore "&a効果「移動速度が1増加」", "&a使用「インベントリ内に存在」"
+        set slot 8 of {_inv} to 64 firework star named "&a煙玉" with lore "&a効果「5秒間透明になる」", "&a使用「手に持って右クリック」"
+        set slot 9 of {_inv} to 64 blaze powder named "&a戦いの律動" with lore "&a効果「15秒間攻撃力が2増加する」", "&a使用「手に持って右クリック」"
+        set slot 10 of {_inv} to diamond chestplate named "&a巨人の勇気" with lore "&a効果「15秒間防御力が2増加する」", "&a使用「手に持って右クリック」"
+        set slot 11 of {_inv} to golden chestplate named "&aスペルシールド" with lore "&a効果「15秒間敵から受ける能力効果/アイテム効果を無効化する」", "&a使用「手に持って右クリック」"
+        set slot 12 of {_inv} to 16 snowball named "&a粘着ボール" with lore "&a効果「投げて当たった相手の移動速度を10秒間1にする」", "&a使用「手に持って右クリック」"
+        set slot 13 of {_inv} to 64 paper named "&a半額券" with lore "&a効果「ショップの売価を半額にする(セール時無効)」", "&a使用「手に持った状態でショップ」"
+        set slot 14 of {_inv} to compass named "&a生命探知機" with lore "&a効果「常に生存人数表示/使用で生存確認」", "&a使用「手に持って右クリック」"
+        set slot 15 of {_inv} to 16 ender eye named "&a千里眼" with lore "&a効果「指定したキーアイテムの所持者を表示する」", "&a使用「手に持って右クリック」"
+        set slot 16 of {_inv} to 64 end crystal named "&a千里眼" with lore "&a効果「5秒後に体力/満腹度が全快する」", "&a使用「手に持って右クリック」"
+        set slot 17 of {_inv} to 64 allium named "&aヘナトス" with lore "&a効果「15秒間相手の与えるダメージを無効化する/攻撃を受けた時、ヘナトスの効果が解除される」", "&a使用「相手に向かって右クリック」"
+        set slot 18 of {_inv} to 64 lead named "&a手錠" with lore "&a効果「10秒間手に持っているアイテムを変更できなくする」", "&a使用「相手に向かって右クリック」"
+        set slot 19 of {_inv} to bowl named "&aおなべのフタ" with lore "&a効果「防御力が1増加する」", "&a使用「相手に向かって右クリック」"
+        
+
+
+command /gem:
+    permission: admin
+    permission message: You don't have permission
+    trigger:
+        giveGem(player, 5)
+
+function giveGem(p: player, amount: number):
+    loop {_amount} times:
+        give diamond named "&a宝石" with lore "&a効果「ショップの通貨/盗み優先度高」", "&a使用「ショップ」" to {_p}

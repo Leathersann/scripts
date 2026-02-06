@@ -1,0 +1,12 @@
+every 10 ticks:
+    if {game} is true:
+        loop all players:
+            set {_viewer} to loop-player
+            loop all players:
+                set {_target} to loop-player-2
+                if {_target} is not {_viewer}:
+
+                    if {_viewer} has line of sight to {_target}:
+                        reveal {_target} from {_viewer}
+                    else:
+                        hide {_target} from {_viewer}

@@ -1,0 +1,65 @@
+function statsReset(p: player):
+    set {stat.base.maxhp::%{_p}%} to 10
+    set {stat.job.maxhp::%{_p}%} to 0
+    set {stat.item.maxhp::%{_p}%} to 0
+
+    set {stat.base.spd::%{_p}%} to 2
+    set {stat.job.spd::%{_p}%} to 0
+    set {stat.item.spd::%{_p}%} to 0
+
+    set {stat.base.damage::%{_p}%} to 0.5
+    set {stat.job.damage::%{_p}%} to 0
+    set {stat.item.damage::%{_p}%} to 0
+
+    set {stat.base.defense::%{_p}%} to 0
+    set {stat.job.defense::%{_p}%} to 0
+    set {stat.item.defense::%{_p}%} to 0
+
+function applyStats(p: player):
+    statsReset({_p})
+    getJobStats({_p})
+    # ---- MaxHP ----
+    #汚いハートの器
+    add dirtyHeartContainer({_p}) to {stat.item.maxhp::%{_p}%}
+
+    set {_hp} to {stat.base.maxhp::%{_p}%} + {stat.job.maxhp::%{_p}%} + {stat.item.maxhp::%{_p}%}
+
+    # 上限/下限
+    if {_hp} < 0.5: 
+        set {_hp} to 0.5
+    if {_hp} > 50: 
+        set {_hp} to 50
+
+    set max health of {_p} to {_hp}
+
+    # ---- Speed ----
+    #足が速くなるクスリ
+    add speedPumpkinSeed({_p}) to {stat.item.spd::%{_p}%}
+
+    set {_spd} to ({stat.base.spd::%{_p}%} + {stat.job.spd::%{_p}%} + {stat.item.spd::%{_p}%})
+
+    if {_spd} < 2: 
+        set {_spd} to 2
+    if {_spd} > 5: 
+        set {_spd} to 5
+
+    #ゲーム内での数値に調整
+    set {_spd} to {_spd} / 10
+
+    set walk speed of {_p} to {_spd}
+
+    # ---- Damage ----
+    add getRitudou({_p}) to {stat.item.damage::%{_p}%}
+    add getHenatos({_p}) to {stat.item.damage::%{_p}%}
+    set {damage.%{_p}%} to {stat.base.damage::%{_p}%} + {stat.job.damage::%{_p}%} + {stat.item.damage::%{_p}%}
+
+    # ---- Defense ----
+    add getYuuki({_p}) to {stat.item.defense::%{_p}%}
+    add getNoKillPenalty({_p}) to {stat.base.defense::%{_p}%}
+    add getDeputy({_p}) to {stat.item.defense::%{_p}%}
+    set {defense.%{_p}%} to {stat.base.defense::%{_p}%} + {stat.job.defense::%{_p}%} + {stat.item.defense::%{_p}%}
+
+    # ---- Other Effects ----
+    #煙玉（透明化）
+    getKemuridama({_p})
+    

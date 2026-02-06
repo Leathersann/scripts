@@ -1,0 +1,104 @@
+every 1 second:
+    loop all players:
+        applyStats(loop-player)
+        
+    if {cd} is set:
+        if {cd} > 0:
+            subtract 1 from {cd}
+            loop all players:
+                update score id "%loop-player%-cd" to "&aゲーム開始まで: %{cd}%秒" and 1
+        else:
+            delete {cd}
+            wait 1 seconds
+            loop all players:
+                wipe loop-player's sidebar
+                set name of sidebar of loop-player to "%loop-player%"
+                set id score "&a残り時間: ???秒" in sidebar of loop-player to -1 with id "%loop-player%-time"
+                set id score "&6能力: %{job::%loop-player%}%" in sidebar of loop-player to -2 with id "%loop-player%-job"
+                set id score "&a%{card::%loop-player%}%カード" in sidebar of loop-player to -7 with id "%loop-player%-card"
+                set id score "&c%{target::%loop-player%}%カードの死亡" in sidebar of loop-player to -8 with id "%loop-player%-target"
+                set id score "&b%{item::%loop-player%}%の入手" in sidebar of loop-player to -9 with id "%loop-player%-item"
+
+            # ゲーム開始
+            set {game} to true
+            set {time} to 900
+            set {allowItem} to false
+            disable pvp in all worlds
+            give a book named "&aみどろんぱメモ" to all players
+            classItems()
+            broadcast "&bゲーム開始"
+            broadcast "&e安全装置を設定、720秒まで&cPvP&eが無効になりました"
+            broadcast "&b---今回の能力一覧表---"
+            set {_count} to 0
+            set {_line} to ""
+            loop {selectedJob::*}:
+                set {_line} to "%{_line}% [%loop-value%]"
+                add 1 to {_count}
+                if {_count} >= 4:
+                    broadcast "%{_line}%"
+                    set {_line} to ""
+                    set {_count} to 0
+
+            if {_line} is not "":
+                broadcast "%{_line}%"
+
+
+    if {game} is true:
+        if {time} > 0:
+            # 残り時間の色を変更
+            if {time} >= 450:
+                set {color} to "&a"  # 緑色
+            else if {time} >= 60:
+                set {color} to "&e"  # 黄色
+            else:
+                set {color} to "&c"  # 赤色
+
+            # プレイヤーの状態に応じた残り時間表示
+            loop all players:
+                if {timeVisible.%loop-player%} is true:
+                    update score id "%loop-player%-time" to "%{color}%残り時間: %{time}%秒" and -1
+            #ステータス調整
+                
+
+
+            # 残り時間を減少
+            subtract 1 from {time}
+        
+        # 時間に応じたブロードキャスト
+        if {time} = 720:
+            enable pvp in all worlds
+            set {allowItem} to true
+            broadcast "&e安全装置を解除、&cPvP&eが有効になりました"
+            broadcast "&c「標的」&rを殺し、指定されたアイテムを&b「捜索」&rして最後まで生き残りましょう"
+
+        if {time} = 500:
+            broadcast "&a只今アイテムショップ50%%割引セール実施中！"
+            broadcast "&a100秒間限定なのでお買い物はお早めに！に"
+
+        if {time} = 400:
+            broadcast "&7アイテムショップ50%%割引セールは終了しました"
+
+        if {time} = 180:
+            broadcast "&c残り180秒になりました"
+            broadcast "&c[生き残りの能力]/[未殺人者の所持カード]を公開します"
+            loop all players:
+                if {kill.%loop-player%} is false:
+                    broadcast "&6[%{card::%loop-player%}% Card] → [%loop-player%]"
+                    apply glowing to loop-player for 60 seconds
+                    set {noKillPenalty.%loop-player%} to 60
+                    set id score "&cノーキルペナルティ : %{noKillPenalty.%loop-player%}%秒" in sidebar of loop-player to -4 with id "%loop-player%-penalty"
+
+        if {time} = 0:
+            broadcast "&cゲーム終了"
+            set {game} to false
+
+function getNoKillPenalty(p: player):: number:
+    if {noKillPenalty.%{_p}%} > 1:
+        reduce {noKillPenalty.%{_p}%} by 1
+        update score id "%{_p}%-penalty" to "&cノーキルペナルティ : %{noKillPenalty.%{_p}%}%秒" and -4
+        return -1
+    else:
+        delete {noKillPenalty.%{_p}%}
+        delete score with id "%{_p}%-penalty"
+        return 0
+

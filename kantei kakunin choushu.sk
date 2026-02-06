@@ -1,0 +1,80 @@
+function kanteiCheck(user: player, target: player):
+    if {_target} is not set:
+        stop
+
+    if {checkedCard::%{_user}%::%{_target}%} is not set:
+        send "&a[%{_target}%]の「所持カード」は[%{card::%{_target}%}%カード]です" to {_user}
+        set {checkedCard::%{_user}%::%{_target}%} to true
+        add 2 to {shield.%{_user}%}
+        giveGem({_user}, 1)
+        updateShield({_user})
+    else:
+        send "&a[%{_target}%]の「所持カード」は[%{card::%{_target}%}%カード]です（使用済み）" to {_user}
+        
+
+function kakuninCheck(user: player, target: player):
+    if {_target} is not set:
+        stop        
+
+    if {checkedTarget::%{_user}%::%{_target}%} is not set:
+        send "&c[%{_target}%]の「標的」は[%{target::%{_target}%}%カードの死亡]です" to {_user}
+        set {checkedTarget::%{_user}%::%{_target}%} to true
+        add 2 to {shield.%{_user}%}
+        giveGem({_user}, 1)
+        updateShield({_user})
+    else:
+        send "&c[%{_target}%]の「標的」は[%{target::%{_target}%}%カードの死亡]です（使用済み）" to {_user}
+
+
+
+function chousyuCheck(user: player, target: player):
+    if {_target} is not set:
+        stop
+
+    if {checkedItem::%{_user}%::%{_target}%} is not set:
+        send "&b[%{_target}%]の「捜索」は[%{item::%{_target}%}%の入手]です" to {_user}
+        set {checkedItem::%{_user}%::%{_target}%} to true
+        add 2 to {shield.%{_user}%}
+        giveGem({_user}, 1)
+        updateShield({_user})
+    else:
+        send "&b[%{_target}%]の「捜索」は[%{item::%{_target}%}%の入手]です（使用済み）" to {_user}
+
+function getShield(user: player):: number:
+    if {job::%{_user}%} is "鑑定" or "確認" or "聴取":
+        return {shield.%{_user}%}
+
+
+function updateShield(user: player):
+    if {job::%{_user}%} is "鑑定":
+        update score id "%{_user}%-kantei" to "&l鑑定 : &r&a[ %{shield.%{_user}%}% ]" and -3    
+    else if {job::%{_user}%} is "確認":
+        update score id "%{_user}%-kakunin" to "&l確認 : &r&a[ %{shield.%{_user}%}% ]" and -3
+    else if {job::%{_user}%} is "聴取": 
+        update score id "%{_user}%-chousyu" to "&l聴取 : &r&a[ %{shield.%{_user}%}% ]" and -3
+
+
+function shopSell(user: player):: boolean:
+    if {job::%{_user}%} is "鑑定":
+        if name of {_user}'s tool is "&a名札":
+            set {_n} to {_user}'s tool
+            if number of {_n} in {_user}'s inventory >= 1:  
+                remove 1 name tag named "&a名札" from {_user}'s inventory
+                return true
+
+    else if {job::%{_user}%} is "確認":
+        if name of {_user}'s tool is "&a攻略本":
+            set {_n} to {_user}'s tool
+            if number of {_n} in {_user}'s inventory >= 1:  
+                remove 1 book named "&a攻略本" from {_user}'s inventory
+                return true
+
+    else if {job::%{_user}%} is "聴取": 
+        if name of {_user}'s tool is "&a水晶玉":
+            set {_n} to {_user}'s tool
+            if number of {_n} in {_user}'s inventory >= 1:  
+                remove 1 magma cream named "&a水晶玉" from {_user}'s inventory
+                return true
+
+    else:
+        return false

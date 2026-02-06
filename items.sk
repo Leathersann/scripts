@@ -1,0 +1,263 @@
+#汚いハートの器
+function dirtyHeartContainer(p: player):: number:
+        set {_amount} to amount of lily pad in inventory of {_p}
+        return {_amount}
+
+
+#足が速くなるクスリ
+function speedPumpkinSeed(p: player):: number:
+    if {_p} has pumpkin seeds:
+        return 1
+    else:
+        return 0
+
+function getRitudou(p: player):: number:
+    if {ritudou.%{_p}%} > 1:
+        reduce {ritudou.%{_p}%} by 1
+        update score id "%{_p}%-ritudou" to "&6戦いの律動 : %{ritudou.%{_p}%}%秒" and -4 
+        return 1
+    else:
+        delete {ritudou.%{_p}%}
+        delete score with id "%{_p}%-ritudou"
+        return 0
+
+function getYuuki(p: player):: number:
+    if {yuuki.%{_p}%} > 1:
+        reduce {yuuki.%{_p}%} by 1
+        update score id "%{_p}%-yuuki" to "&a巨人の勇気 : %{yuuki.%{_p}%}%秒" and -4
+        return 1
+    else:
+        delete {yuuki.%{_p}%}
+        delete score with id "%{_p}%-yuuki"
+        return 0
+
+function getKemuridama(p: player):
+    if {kemuridama.%{_p}%} > 1:
+        reduce {kemuridama.%{_p}%} by 1
+        update score id "%{_p}%-kemuridama" to "&7煙玉 : %{kemuridama.%{_p}%}%秒" and -4
+    else:
+        set helmet of {_p} to paper named "&a %{card::%{_p}%}% カード"
+        set chestplate of {_p} to paper named "&c標的" with lore "&c%{target::%{_p}%}% カード"
+        set leggings of {_p} to paper named "&b捜索" with lore "&b%{item::%{_p}%}%"
+        set boots of {_p} to paper named "&6能力" with lore "&6%{job::%{_p}%}%"
+        delete {kemuridama.%{_p}%}
+        delete score with id "%{_p}%-kemuridama"
+
+    if {kemuridamaCD.%{_p}%} > 1:
+        reduce {kemuridamaCD.%{_p}%} by 1
+        update score id "%{_p}%-kemuridamaCD" to "&c煙玉再使用可能まで : %{kemuridamaCD.%{_p}%}%秒" and -4
+    else:
+        delete {kemuridamaCD.%{_p}%}
+        delete score with id "%{_p}%-kemuridamaCD"
+
+function getHenatos(p: player):: number:
+    if {henatos.%{_p}%} > 1:
+        reduce {henatos.%{_p}%} by 1
+        update score id "%{_p}%-henatos" to "&cヘナトス : %{henatos.%{_p}%}%秒" and -4
+        return -9999
+    else:
+        delete {henatos.%{_p}%}
+        delete score with id "%{_p}%-henatos"
+
+    if {henatosCD.%{_p}%} > 1:
+        reduce {henatosCD.%{_p}%} by 1
+        update score id "%{_p}%-henatosCD" to "&6ヘナトス耐性 : %{henatosCD.%{_p}%}%秒" and -4
+        return 0
+    else:
+        delete {henatosCD.%{_p}%}
+        delete score with id "%{_p}%-henatosCD"
+        return 0
+
+function getDeputy(p: player):: number:
+    if {deputy.%{_p}%} > 1:
+        reduce {deputy.%{_p}%} by 1
+        update score id "%{_p}%-deputy" to "&cデプロテ : %{deputy.%{_p}%}%秒" and -4
+        return -1
+    else:
+        delete {deputy.%{_p}%}
+        delete score with id "%{_p}%-deputy"
+
+    if {deputyCD.%{_p}%} > 1:
+        reduce {deputyCD.%{_p}%} by 1
+        update score id "%{_p}%-deputyCD" to "&6デプロテ耐性 : %{deputyCD.%{_p}%}%秒" and -4
+        return 0
+    else:
+        delete {deputyCD.%{_p}%}
+        delete score with id "%{_p}%-deputyCD"
+        return 0
+
+#-----戦いの律動-----
+on rightclick:
+    if name of player's tool is "&a戦いの律動":
+        if number of player's tool in player's inventory >= 1:
+            if {ritudou.%player%} is set:
+                send "&c戦いの律動は既に発動しています" to player
+            else:
+                remove 1 blaze powder named "&a戦いの律動" from player's inventory
+                play sound "entity.blaze.ambient" with volume 0.5 to the player
+                set {ritudou.%player%} to 15
+                set id score "&6戦いの律動 : %{ritudou.%player%}%秒" in sidebar of player to -4 with id "%player%-ritudou"
+
+#-----巨人の勇気------
+    else if name of player's tool is "&a巨人の勇気":
+        if number of player's tool in player's inventory >= 1:
+            if {yuuki.%player%} is set:
+                send "&c巨人の勇気は既に発動しています" to player
+            else:
+                cancel event
+                wait 1 tick
+                remove 1 diamond chestplate named "&a巨人の勇気" from player's inventory
+                set {yuuki.%player%} to 15
+                play sound "block.anvil.use" with volume 0.5 to the player
+                set id score "&b巨人の勇気 : %{yuuki.%player%}%秒" in sidebar of player to -4 with id "%player%-yuuki"
+
+#-----煙玉-----
+    else if name of player's tool is "&a煙玉":
+        if number of player's tool in player's inventory >= 1:
+            if {kemuridama.%player%} is set:
+                send "&c煙玉は既に発動しています" to player
+            else if {kemuridamaCD.%player%} is set:
+                send "&c煙玉は %{kemuridamaCD.%player%}%秒後に使用可能です" to player
+            else:
+                remove 1 firework star named "&a煙玉" from player's inventory 
+                play sound "block.fire.extinguish" with volume 0.5 to the player
+                set {kemuridama.%player%} to 5
+                set {kemuridamaCD.%player%} to 60
+                apply invisibility 2 to the player for 5 seconds
+                hide the particles for the player's potion effects
+                set helmet of player to air
+                set chestplate of player to air
+                set leggings of player to air
+                set boots of player to air
+                set id score "&c煙玉再使用可能まで : %{kemuridamaCD.%player%}%秒" in sidebar of player to -4 with id "%player%-kemuridamaCD"
+                set id score "&7煙玉 : %{kemuridama.%player%}%秒" in sidebar of player to -4 with id "%player%-kemuridama"
+
+
+        
+
+#生命探知機
+    else if name of player's tool is "&a生命探知機":
+        open chest inventory with 3 rows named "生命探知機" to player
+        set {_letters::*} to {alphabet::*}
+        set {_slot} to 0
+        loop {_letters::*}:
+            set slot {_slot} of player's current inventory to paper named "%loop-value%カードの所持者の生死を確認する"
+            add 1 to {_slot}
+#千里眼
+    else if player is holding a ender eye named "&a千里眼":
+        cancel event
+        open chest inventory with 6 rows named "千里眼" to player
+        set {_string} to "「このキーアイテムの所持者を見つける」"
+        set slot 3 of player's current inventory to emerald named {_string}
+        set slot 4 of player's current inventory to nether star named {_string}
+        set slot 5 of player's current inventory to gunpowder named {_string}
+        set slot 11 of player's current inventory to quartz named {_string}
+        set slot 15 of player's current inventory to nether brick named {_string}
+        set slot 20 of player's current inventory to clay named {_string}
+        set slot 22 of player's current inventory to sugar cane named {_string}
+        set slot 24 of player's current inventory to slime ball named {_string}
+        set slot 29 of player's current inventory to gold nugget named {_string}
+        set slot 31 of player's current inventory to flint named {_string}
+        set slot 33 of player's current inventory to glowstone dust named {_string}
+        set slot 38 of player's current inventory to stick named {_string}
+        set slot 42 of player's current inventory to bone named {_string}
+        set slot 48 of player's current inventory to string named {_string}
+        set slot 49 of player's current inventory to feather named {_string}
+        set slot 50 of player's current inventory to leather named {_string}
+
+#スペルシールド
+    
+
+#-----ヘナトス-----
+on rightclick on a player:
+    if name of player's tool is "&aヘナトス":
+        if number of player's tool in player's inventory >= 1:
+            set {_target} to target entity
+            if {_target} is not set:
+                stop
+            set {_user} to player
+            if {henatos.%{_target}%} is set:
+                send "&b%{_target}%は既にヘナトスの効果を受けています" to {_user}
+
+            else if {henatosCD.%{_target}%} is set:
+                send "&b%{_target}%は%{henatosCD.%{_target}%}%秒間ヘナトスの効果を受けません" to {_user}
+            else:
+                remove 1 allium named "&aヘナトス" from player's inventory
+                send "&b%{_target}%をヘナトス状態にしました" to {_user}
+                send "&cヘナトスの効果を受けました" to {_target}
+                play sound "entity.skeleton.death" with volume 0.5 to {_user}
+                play sound "entity.skeleton.death" with volume 0.5 to {_target}
+                set {henatos.%{_target}%} to 15
+                set {henatosCD.%{_target}%} to 30
+                set id score "&cヘナトス : %{henatos.%{_target}%}%秒" in sidebar of {_target} to -4 with id "%{_target}%-henatos"
+                set id score "&6ヘナトス耐性 : %{henatosCD.%{_target}%}%秒" in sidebar of {_target} to -4 with id "%{_target}%-henatosCD"
+
+
+#-----デプロテ-----
+on rightclick on a player:
+    if name of player's tool is "&aデプロテ":
+        if number of player's tool in player's inventory >= 1:
+            set {_target} to target entity
+            if {_target} is not set:
+                stop
+            set {_user} to player
+            if {deputy.%{_target}%} is set:
+                send "&b%{_target}%は既にデプロテの効果を受けています" to {_user}
+
+            else if {deputy.%{_target}%} is set:
+                send "&b%{_target}%は%{deputyCD.%{_target}%}%秒間デプロテの効果を受けません" to {_user}
+            else:
+                remove 1 blue orchid named "&aデプロテ" from player's inventory
+                send "&b%{_target}%をデプロテ状態にしました" to {_user}
+                send "&cデプロテの効果を受けました" to {_target}
+                play sound "entity.vex.charge" with volume 0.5 to {_user}
+                play sound "entity.vex.charge" with volume 0.5 to {_target}
+                set {deputy.%{_target}%} to 15
+                set {deputyCD.%{_target}%} to 30
+                set id score "&cデプロテ : %{deputy.%{_target}%}%秒" in sidebar of {_target} to -4 with id "%{_target}%-deputy"
+                set id score "&6デプロテ耐性 : %{deputyCD.%{_target}%}%秒" in sidebar of {_target} to -4 with id "%{_target}%-deputyCD"
+        
+
+
+#粘着ボール
+on projectile hit:
+    projectile is a snowball
+    shooter is a player
+    if victim is a player:
+        if {CCImmune::%victim%} is false:
+            if {snowballCCI::%victim%} is false:
+                apply slowness 10 to the victim for 5 seconds 
+                set {snowballCCI::%victim%} to true
+                subtract 1 from {damageReduction::%victim%}
+                set {snowballCCITime::%victim%} to 20
+                wait 5 seconds
+                delete {stun::%victim%}
+                add 1 to {damageReduction::%victim%}
+
+
+on inventory click:
+    if name of player's current inventory is "生命探知機":
+        cancel event
+
+        if name of event-item contains "カードの所持者の生死を確認する":
+            set {_letter} to character at 1 of event-item's name
+
+            # 対象カード所持者を検索
+            set {_found} to false
+            loop all players:
+                if {card::%loop-player%} is {_letter}:
+                    set {_found} to true
+                    if gamemode of loop-player is adventure:
+                        send "&e[%{_letter}%カード]の所持者は生存中" to player
+                    else:
+                        send "&c[%{_letter}%カード]の所持者は死亡" to player
+            if {_found} is false:
+                send "&c[%{_letter}%カード]の所持者は存在しません" to player
+
+            remove 1 iron horse armor named "&a生命探知機" from player's inventory
+            close player's inventory
+
+    if name of player's current inventory is "千里眼":
+        cancel event
+
+        

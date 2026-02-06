@@ -1,0 +1,22 @@
+on damage:
+    attacker is a player
+    victim is a player
+
+    if {game} is true:
+        set {_shield} to getShield(victim)
+        if {_shield} > 0:
+            reduce {shield.%victim%} by 1
+            updateShield(victim)
+            set damage to 0
+            play sound "entity.blaze.hurt" with volume 10 to the victim
+        else:
+            damage victim by {damage.%attacker%} - {defense.%victim%}
+            
+
+
+
+    else:
+        attacker's gamemode is adventure
+        cancel event
+    
+    

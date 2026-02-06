@@ -1,0 +1,21 @@
+on rightclick on player:
+    loop all players:
+        if {card::%loop-player%} is {target::%clicked player%}:
+            set {_target} to loop-player's name
+            stop loop
+    player's gamemode is spectator
+
+    set {_currentHealth} to health of clicked player * 2
+    set {_maxHealth} to max health of clicked player * 2
+    set {_foodLevel} to food level of clicked player * 2
+    set {_walkSpeed} to walk speed of clicked player * 10
+
+    if {job::%clicked player%} is not set:
+        set {_job} to "NONE"
+    else:
+        set {_job} to {job::%clicked player%}
+    send "&6[%{_job}%]&a[%{card::%clicked player%}%カード]&e<%clicked player%>&d[HP %{_currentHealth}%/%{_maxHealth}%] [腹 %{_foodLevel}%][速 %{_walkSpeed}%]" to player
+    if {_target} is not set:
+        set {_target} to "LOST"
+    send "&c「標的」は [%{target::%clicked player%}%カードの死亡 (%{_target}%)]" to player
+    send "&b「捜索」は [%{item::%clicked player%}%の入手]" to player

@@ -1,0 +1,93 @@
+on death of player:
+    if {game} is true:
+        set death message to ""
+        if attacker's tool is a wooden sword named "&a普通の木の剣":
+            set {_death::%victim%} to "木の剣"
+        else if attacker's tool is a wooden sword named "&a強い木の剣":
+            set {_death::%victim%} to "木の剣"
+        else if attacker's tool is a bow named "&a弓":
+            set {_death::%victim%} to "弓"
+        else if attacker's tool is a blaze rod named "&cファイアロッド":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a diamond sword named "&c霊剣":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a golden sword named "&cキーブレード":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a wooden sword named "&c錆びた剣":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a iron sword named "&cマスターソード":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a wooden sword named "&c折れた刀":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a iron sword named "&cナイトソード":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a golden sword named "&c金塗の模擬刀":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a diamond sword named "&cカトラス":
+            set {_death::%victim%} to "能力"
+        else if attacker's tool is a blaze rod named "&aファイアバー":
+            set {_death::%victim%} to "アイテム"
+        else:
+            set {_death::%victim%} to "素手"
+
+        if {card::%victim%} = {target::%attacker%}:
+            send "&c[%victim%]を殺しました" to attacker
+            set {timeVisible::%attacker%} to true
+            set {timeVisible::%victim%} to true
+            set {kill.%attacker%} to true
+            set {kill.%victim%} to true
+            send "&cあなたは死にました..." to victim
+            send "&d死因[他殺 （%{_death::%victim%}%） (犯人:%attacker%)]" to victim
+            send "&6要因「%attacker%の&c「標的」&6に指定されていた」" to victim
+            set victim's game mode to spectator
+        else if {target::%victim%} = {card::%attacker%}:
+            send "&c[%victim%]を殺しました" to attacker
+            set {timeVisible::%attacker%} to true
+            set {timeVisible::%victim%} to true
+            set {kill.%attacker%} to true
+            set {kill.%victim%} to true
+            send "&cあなたは死にました..." to victim
+            send "&d死因[他殺 （%{_death::%victim%}%） (犯人:%attacker%)]" to victim
+            send "&6要因「%attacker%はあなたの&c「標的」&6に指定されていた」" to victim
+            set victim's game mode to spectator
+        else if {item::%victim%} = {item::%attacker%}:
+            send "&c[%victim%]を殺しました" to attacker
+            set {timeVisible::%attacker%} to true
+            set {timeVisible::%victim%} to true
+            set {kill.%attacker%} to true
+            set {kill.%victim%} to true
+            send "&cあなたは死にました..." to victim
+            send "&d死因[他殺 （%{_death::%victim%}%） (犯人:%attacker%)]" to victim
+            send "&6要因「%attacker%と&b「捜索」&6が同じだった」" to victim
+            set victim's game mode to spectator
+        else:
+            set attacker's game mode to spectator
+            set victim's health to 0.5
+            set {kill.%attacker%} to true
+            set {kill.%victim%} to true
+            send "&c%victim%は殺すべき対象ではありません" to attacker
+            send "&cあなたは死にました..." to attacker
+            send "&6要因「誤殺」" to attacker
+            teleport the attacker to the victim
+            set {timeVisible::%attacker%} to true
+
+        wait 1 tick
+        if {firstBlood} is false:
+            giveGem(attacker, 10)
+            broadcast "&cファーストブラッド"
+            set {firstBlood} to true
+        else:
+            giveGem(attacker, 5)
+
+        force victim to respawn
+        if attacker is a player:
+            teleport victim to attacker
+        else:
+            teleport victim to spawn point
+
+on join:
+    if {game} is true:
+        set player's gamemode to spectator
+    else:
+        set player's gamemode to adventure
+    teleport player to spawn location
